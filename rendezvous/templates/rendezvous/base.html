@@ -1,0 +1,37 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Clinique du centre{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'rendezvous/style.css' %}">
+</head>
+<body>
+
+    <header class="navbar">
+    <a href="{% url 'accueil' %}" class="logo">
+        <span class="logo-icone">✚</span>
+        <span>
+            <strong>Clinique du centre</strong><br>
+            <small>clinique médicale</small>
+        </span>
+    </a>
+    <nav class="menu">
+        <a href="{% url 'accueil' %}" class="{% block nav_accueil %}{% endblock %}">Accueil</a>
+        <a href="{% url 'medecins' %}" class="{% block nav_medecins %}{% endblock %}">Médecins</a>
+        <a href="{% url 'contact' %}" class="{% block nav_contact %}{% endblock %}">Contacts</a>
+        <a href="{% url 'reservation' %}" class="btn btn-gris">Prendre RDV</a>
+    </nav>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>© 2027 Clinique du centre - Tous droits réservés</p>
+    </footer>
+
+</body>
+</html>
