@@ -1,22 +1,17 @@
-"""
-URL configuration for config project.
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/6.1/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
-"""
 from django.contrib import admin
 from django.urls import path
 
+from rendezvous import views
+
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('', views.accueil, name='accueil'),
+    path('medecins/', views.liste_medecins, name='medecins'),
+    path('medecin/<int:id>/', views.medecin, name='medecin'),
+    path('reservation/<int:id>/', views.reservation, name='reservation'),
+    path('ticket/<str:code>/', views.ticket, name='ticket'),
+    path('ticket/<str:code>/annuler/', views.annuler, name='annuler'),
+    path('contact/', views.contact, name='contact'),
 ]
+
+handler404 = 'rendezvous.views.page_introuvable'

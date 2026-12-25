@@ -1,0 +1,40 @@
+{% extends 'rendezvous/base.html' %}
+{% block title %}Nos médecins{% endblock %}
+{% block nav_medecins %}actif{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="entete-page">
+        <h1>Nos médecins</h1>
+        <p>Sélectionnez un praticien pour consulter ses disponibilités.</p>
+    </div>
+
+    <div class="filtres">
+        <form action="{% url 'medecins' %}" method="get" role="search">
+            {% if specialite_active %}<input type="hidden" name="specialite" value="{{ specialite_active }}">{% endif %}
+            <label for="q" class="sr-only">Rechercher</label>
+            <input id="q" type="search" name="q" value="{{ q }}" placeholder="Rechercher un médecin ou une spécialité">
+            <button type="submit" class="btn btn-primary btn-sm">Rechercher</button>
+        </form>
+        <div class="chips">
+            <a href="{% url 'medecins' %}{% if q %}?q={{ q|urlencode }}{% endif %}" class="chip {% if not specialite_active %}actif{% endif %}">Toutes</a>
+            {% for s in specialites %}
+            <a href="?specialite={{ s.id }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="chip {% if s.id == specialite_active %}actif{% endif %}">{{ s.nom }}</a>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if q %}<p style="margin-bottom:18px;color:var(--muted)">Résultats pour « <strong>{{ q }}</strong> » : {{ medecins|length }} médecin{{ medecins|length|pluralize }}</p>{% endif %}
+
+    <div class="grille-medecins">
+        {% for m in medecins %}
+            {% include 'rendezvous/_carte_medecin.html' %}
+        {% empty %}
+            <div class="vide">
+                <strong>Aucun médecin trouvé</strong>
+                Essayez un autre nom ou une autre spécialité.<br><br>
+                <a href="{% url 'medecins' %}" class="btn btn-outline btn-sm">Voir tous les médecins</a>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

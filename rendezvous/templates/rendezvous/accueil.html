@@ -1,0 +1,89 @@
+{% extends 'rendezvous/base.html' %}
+{% load static %}
+{% block title %}Prenez rendez-vous en ligne{% endblock %}
+{% block nav_accueil %}actif{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <div>
+            <span class="etiquette"><i></i> Réservation en ligne 7j/7</span>
+            <h1>Prenez rendez-vous <span>en ligne</span>, sans attente</h1>
+            <p class="lead">Trouvez un praticien, choisissez un créneau libre et recevez votre ticket de confirmation en moins de deux minutes.</p>
+            <form class="recherche" action="{% url 'medecins' %}" method="get" role="search">
+                <label for="q" class="sr-only">Rechercher un médecin ou une spécialité</label>
+                <input id="q" type="search" name="q" placeholder="Médecin ou spécialité (ex : pédiatrie)">
+                <button type="submit" class="btn btn-primary">Rechercher</button>
+            </form>
+        </div>
+        <div class="hero-visuel" aria-hidden="true">
+            <div class="hero-disque"><img src="{% static 'rendezvous/img/medecin.png' %}" alt=""></div>
+            <div class="pastille-flottante pf-1">
+                <span class="pf-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg></span>
+                <div><strong>Aucun conflit</strong>Créneau garanti</div>
+            </div>
+            <div class="pastille-flottante pf-2">
+                <span class="pf-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>
+                <div><strong>Ticket unique</strong>Imprimable</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="chiffres">
+    <div class="container">
+        <ul>
+            <li><strong>{{ nb_medecins }}</strong><span>médecins</span></li>
+            <li><strong>{{ nb_specialites }}</strong><span>spécialités</span></li>
+            <li><strong>24 h</strong><span>annulation avant le RDV</span></li>
+            <li><strong>2 min</strong><span>pour réserver</span></li>
+        </ul>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-titre">
+            <h2>Consultez nos spécialités</h2>
+            <p>Choisissez le domaine qui correspond à votre besoin.</p>
+        </div>
+        <div class="grille-specialites">
+            {% for s in specialites %}
+            <a href="{% url 'medecins' %}?specialite={{ s.id }}" class="carte-specialite">
+                <span class="icone">{% if s.icone %}<img src="{% static 'rendezvous/img/' %}{{ s.icone }}" alt="">{% endif %}</span>
+                <span>
+                    <h3>{{ s.nom }}</h3>
+                    <p>{{ s.description }}</p>
+                    <span class="nb">{{ s.nb }} médecin{{ s.nb|pluralize }}</span>
+                </span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-titre">
+            <h2>Comment ça marche ?</h2>
+            <p>Trois étapes, aucun appel téléphonique.</p>
+        </div>
+        <div class="etapes">
+            <div class="etape"><h3>Choisissez votre médecin</h3><p>Parcourez les spécialités ou lancez une recherche par nom.</p></div>
+            <div class="etape"><h3>Sélectionnez un créneau</h3><p>Le calendrier n'affiche que les jours et les horaires réellement libres.</p></div>
+            <div class="etape"><h3>Recevez votre ticket</h3><p>Un numéro de réservation unique, à présenter à l'accueil le jour J.</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-titre">
+            <h2>Les mieux notés</h2>
+            <p>Des praticiens appréciés de nos patients.</p>
+        </div>
+        <div class="grille-medecins" style="padding-bottom:0">
+            {% for m in mis_en_avant %}{% include 'rendezvous/_carte_medecin.html' %}{% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

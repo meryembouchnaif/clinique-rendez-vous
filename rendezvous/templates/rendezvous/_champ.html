@@ -1,0 +1,5 @@
+<div class="champ{% if champ.errors %} invalide{% endif %}{% if large %} large{% endif %}">
+    <label for="{{ champ.id_for_label }}">{{ champ.label }}{% if champ.field.required %} <em>*</em>{% endif %}</label>
+    {{ champ }}
+    {% for erreur in champ.errors %}<span class="erreur">{{ erreur }}</span>{% endfor %}
+</div>
