@@ -1,6 +1,86 @@
 {% extends 'rendezvous/base.html' %}
-{% block title %}Dr. Karim Alaoui{% endblock %}
+{% load l10n %}
+{% block title %}{{ medecin.nom_complet }}{% endblock %}
 {% block nav_medecins %}actif{% endblock %}
 {% block content %}
-    <h1 class="titre-page">Dr. Karim Alaoui</h1>
+<div class="container">
+    <p class="fil"><a href="{% url 'accueil' %}">Accueil</a><span>›</span><a href="{% url 'medecins' %}">Nos médecins</a><span>›</span>{{ medecin.nom_complet }}</p>
+    <ol class="parcours">
+        <li class="actif"><span>1</span> Choisir un créneau</li>
+        <li><span>2</span> Vos informations</li>
+        <li><span>3</span> Confirmation</li>
+    </ol>
+
+    <div class="deux-colonnes">
+        <aside class="carte fiche">
+            <div class="avatar grand" style="--h: {{ medecin.specialite_id }}">{{ medecin.initiales }}</div>
+            <h1>{{ medecin.nom_complet }}</h1>
+            <span class="badge">{{ medecin.specialite.nom }}</span>
+            <div class="note-etoiles">
+                <span class="stars" style="--note: {{ medecin.note|unlocalize }}" aria-hidden="true">★★★★★</span>
+                <strong>{{ medecin.note }}</strong> ({{ medecin.nombre_avis }} avis)
+            </div>
+            {% if medecin.biographie %}<p class="bio">{{ medecin.biographie }}</p>{% endif %}
+            <hr>
+            <ul class="infos">
+                <li><svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="M6 10.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-5.5"/></svg><span><strong>{{ medecin.experience }} ans</strong><small>d'expérience</small></span></li>
+                <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span><strong>{{ medecin.langues }}</strong><small>langues parlées</small></span></li>
+                <li><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span><strong>{{ medecin.tarif }} dh</strong><small>tarif de la consultation</small></span></li>
+                <li><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span><strong>{{ medecin.cabinet }}</strong><small>cabinet</small></span></li>
+                <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><strong>{{ medecin.heure_debut|time:"H:i" }} - {{ medecin.heure_fin|time:"H:i" }}</strong><small>{{ medecin.liste_jours|join:", " }}</small></span></li>
+            </ul>
+        </aside>
+
+        <section class="carte">
+            <h2 class="titre-carte">Choisissez un créneau</h2>
+            <p class="sous">Sélectionnez un jour disponible, puis une heure.</p>
+
+            <div class="mois-entete">
+                <a class="nav-mois {% if not mois_prec %}off{% endif %}" {% if mois_prec %}href="?mois={{ mois_prec }}{% if jour %}&date={{ jour|date:'Y-m-d' }}{% endif %}"{% endif %} aria-label="Mois précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+                <h3>{{ titre_mois }}</h3>
+                <a class="nav-mois {% if not mois_suiv %}off{% endif %}" {% if mois_suiv %}href="?mois={{ mois_suiv }}{% if jour %}&date={{ jour|date:'Y-m-d' }}{% endif %}"{% endif %} aria-label="Mois suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>
+            </div>
+
+            <table class="calendrier">
+                <thead><tr><th>Lun</th><th>Mar</th><th>Mer</th><th>Jeu</th><th>Ven</th><th>Sam</th><th>Dim</th></tr></thead>
+                <tbody>
+                {% for semaine in semaines %}
+                    <tr>
+                    {% for d, etat in semaine %}
+                        {% if etat == 'hors' %}<td></td>
+                        {% elif etat == 'dispo' %}
+                        <td><a class="jour dispo {% if d == jour %}choisi{% endif %}" href="?mois={{ mois_courant }}&date={{ d|date:'Y-m-d' }}" aria-label="{{ d|date:'l j F' }}">{{ d.day }}</a></td>
+                        {% else %}
+                        <td><span class="jour {{ etat }}" title="{% if etat == 'complet' %}Complet{% elif etat == 'indispo' %}Le médecin ne consulte pas ce jour-là{% endif %}">{{ d.day }}</span></td>
+                        {% endif %}
+                    {% endfor %}
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            <p class="legende"><span>Disponible</span><span class="l-choisi">Sélectionné</span><span class="l-indispo">Indisponible ou complet</span></p>
+
+            <hr class="separateur">
+
+            {% if jour %}
+                <h3 class="creneaux-titre">Créneaux du {{ jour|date:"l j F Y" }}</h3>
+                {% if creneaux %}
+                <div class="creneaux">
+                    {% for h, libre in creneaux %}
+                        {% if libre %}
+                        <a class="creneau" href="{% url 'reservation' medecin.id %}?date={{ jour|date:'Y-m-d' }}&heure={{ h|time:'H:i' }}">{{ h|time:"H:i" }}</a>
+                        {% else %}
+                        <span class="creneau pris" title="Créneau déjà réservé">{{ h|time:"H:i" }}</span>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="aucun">Le médecin ne consulte pas ce jour-là. Choisissez un jour en bleu dans le calendrier.</p>
+                {% endif %}
+            {% else %}
+                <p class="aucun">Aucune disponibilité dans les prochains mois pour ce médecin.</p>
+            {% endif %}
+        </section>
+    </div>
+</div>
 {% endblock %}

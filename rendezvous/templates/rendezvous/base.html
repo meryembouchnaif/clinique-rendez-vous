@@ -1,37 +1,77 @@
-{% load static %}
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Clinique du centre{% endblock %}</title>
+    <meta name="description" content="Prenez rendez-vous en ligne avec les médecins de la Clinique du centre : choisissez votre créneau et recevez votre ticket de confirmation.">
+    <title>{% block title %}Accueil{% endblock %} · Clinique du centre</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'rendezvous/style.css' %}">
 </head>
 <body>
 
-    <header class="navbar">
-    <a href="{% url 'accueil' %}" class="logo">
-        <span class="logo-icone">✚</span>
-        <span>
-            <strong>Clinique du centre</strong><br>
-            <small>clinique médicale</small>
-        </span>
-    </a>
-    <nav class="menu">
-        <a href="{% url 'accueil' %}" class="{% block nav_accueil %}{% endblock %}">Accueil</a>
-        <a href="{% url 'medecins' %}" class="{% block nav_medecins %}{% endblock %}">Médecins</a>
-        <a href="{% url 'contact' %}" class="{% block nav_contact %}{% endblock %}">Contacts</a>
-        <a href="{% url 'reservation' %}" class="btn btn-gris">Prendre RDV</a>
-    </nav>
-    </header>
+<header class="navbar">
+    <div class="container">
+        <a href="{% url 'accueil' %}" class="logo" aria-label="Clinique du centre - accueil">
+            <span class="logo-mark"><svg viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg></span>
+            <span class="logo-texte"><strong>Clinique du centre</strong><small>clinique médicale</small></span>
+        </a>
+        <button class="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <nav class="menu" id="menu">
+            <a href="{% url 'accueil' %}" class="{% block nav_accueil %}{% endblock %}">Accueil</a>
+            <a href="{% url 'medecins' %}" class="{% block nav_medecins %}{% endblock %}">Médecins</a>
+            <a href="{% url 'contact' %}" class="{% block nav_contact %}{% endblock %}">Contact</a>
+            <a href="{% url 'medecins' %}" class="btn btn-primary btn-sm">Prendre RDV</a>
+        </nav>
+    </div>
+</header>
 
-    <main>
-        {% block content %}{% endblock %}
-    </main>
+<main>
+    {% if messages %}
+    <div class="container messages" role="status">
+        {% for message in messages %}
+        <div class="message {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+</main>
 
-    <footer class="footer">
-        <p>© 2027 Clinique du centre - Tous droits réservés</p>
-    </footer>
+<footer class="footer">
+    <div class="container">
+        <div>
+            <a href="{% url 'accueil' %}" class="logo">
+                <span class="logo-mark"><svg viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg></span>
+                <span class="logo-texte"><strong>Clinique du centre</strong><small>clinique médicale</small></span>
+            </a>
+            <p>Prenez rendez-vous en ligne avec nos médecins, sans attente et sans appel téléphonique.</p>
+        </div>
+        <div>
+            <h4>Navigation</h4>
+            <a href="{% url 'accueil' %}">Accueil</a>
+            <a href="{% url 'medecins' %}">Nos médecins</a>
+            <a href="{% url 'contact' %}">Contact</a>
+        </div>
+        <div>
+            <h4>Nous joindre</h4>
+            <a href="tel:0536000000">05 36 00 00 00</a>
+            <a href="mailto:contact@cliniqueducentre.ma">contact@cliniqueducentre.ma</a>
+            <a href="{% url 'contact' %}">Lun - Sam, 8h - 18h</a>
+        </div>
+    </div>
+    <div class="footer-bas">© {% now "Y" %} Clinique du centre · Tous droits réservés</div>
+</footer>
 
+<script>
+    const burger = document.querySelector('.burger'), menu = document.getElementById('menu');
+    burger.addEventListener('click', () => {
+        const ouvert = menu.classList.toggle('ouvert');
+        burger.setAttribute('aria-expanded', ouvert);
+    });
+</script>
 </body>
 </html>
